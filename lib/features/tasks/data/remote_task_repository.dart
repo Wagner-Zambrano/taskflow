@@ -8,12 +8,52 @@ class RemoteTaskRepository implements TaskRepository {
   final TaskApiService _apiService;
   List<Task> _tasks = [];
 
+  // Crear una tarea.
+  @override
+  Future<Task> createTask(
+    String title,
+    String description,
+    String priority,
+  ) async {
+    final response = await _apiService.createTask(title);
+
+    final task = Task(
+      id: response.id,
+      title: title,
+      description: description,
+      priority: priority,
+      isCompleted: false,
+      userId: response.userId,
+    );
+
+    _tasks = [..._tasks, task];
+
+    return task;
+  }
+
+  // Actualizar una tarea.
+  @override
+  Future<void> updateTask(Task task) async {
+    await _apiService.updateTask(task);
+    save(task);
+  }
+
+  // Eliminar una tarea.
+  @override
+  Future<void> deleteTask(int id) async {
+    await _apiService.deleteTask(id);
+
+    _tasks = _tasks.where((task) => task.id != id).toList();
+  }
+
+  // Obtener las tareas.
   @override
   Future<List<Task>> getTasks() async {
     _tasks = await _apiService.getTasks();
     return List.unmodifiable(_tasks);
   }
 
+  // Guardar los cambios de una tarea.
   @override
   void save(Task task) {
     final index = _tasks.indexWhere((item) => item.id == task.id);

@@ -46,9 +46,13 @@ class LocalTaskRepository implements TaskRepository {
     ),
   ];
 
+  // Obtener todas las tareas locales.
   @override
-  Future<List<Task>> getTasks() async => List.unmodifiable(_tasks);
+  Future<List<Task>> getTasks() async {
+    return List.unmodifiable(_tasks);
+  }
 
+  // Guardar los cambios de una tarea.
   @override
   void save(Task task) {
     final index = _tasks.indexWhere((item) => item.id == task.id);
@@ -56,5 +60,42 @@ class LocalTaskRepository implements TaskRepository {
     if (index == -1) return;
 
     _tasks[index] = task;
+  }
+
+  // Crear una tarea local.
+  @override
+  Future<Task> createTask(
+    String title,
+    String description,
+    String priority,
+  ) async {
+    final nextId = _tasks.isEmpty
+        ? 1
+        : _tasks.map((task) => task.id).reduce((a, b) => a > b ? a : b) + 1;
+
+    final task = Task(
+      id: nextId,
+      title: title,
+      description: description,
+      priority: priority,
+      isCompleted: false,
+      userId: 1,
+    );
+
+    _tasks.add(task);
+
+    return task;
+  }
+
+  // Actualizar una tarea local.
+  @override
+  Future<void> updateTask(Task task) async {
+    save(task);
+  }
+
+  // Eliminar una tarea local.
+  @override
+  Future<void> deleteTask(int id) async {
+    _tasks.removeWhere((task) => task.id == id);
   }
 }

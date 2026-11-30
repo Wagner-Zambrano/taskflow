@@ -28,16 +28,34 @@ class TaskListScreen extends StatelessWidget {
 
       body: _buildBody(context, viewModel),
 
-      // BOTÓN PARA ABRIR EL FORMULARIO
+      // BOTÓN PARA CREAR UNA NUEVA TAREA
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
           final draft = await context.push<TaskDraft>('/new');
 
           if (!context.mounted || draft == null) return;
 
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Formulario válido: ${draft.title}')),
-          );
+          try {
+            await context.read<TasksViewModel>().createTask(
+              draft.title,
+              draft.description,
+              draft.priority,
+            );
+
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Tarea creada correctamente')),
+              );
+            }
+          } catch (error) {
+            debugPrint('ERROR AL CREAR TAREA: $error');
+
+            if (context.mounted) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text('Error al crear: $error')));
+            }
+          }
         },
         icon: const Icon(Icons.add),
         label: const Text('Nueva tarea'),

@@ -74,3 +74,16 @@ Task:
 - DELETE /tasks/:id: eliminar una tarea.
 
 La API todavía no está conectada. Estas rutas representan las operaciones que se necesitarán en futuras sesiones.
+
+
+En el desarrollo de la aplicación TaskFlow se utilizaron los métodos HTTP para realizar las operaciones de gestión de tareas:
+
+POST: se utilizó para crear nuevas tareas y enviar sus datos al servidor.
+
+PATCH: se utilizó para actualizar la información de una tarea existente, como su título o estado.
+
+DELETE: se utilizó para eliminar una tarea mediante su identificador.
+
+Para realizar estas operaciones se utilizó JSONPlaceholder, un servicio que permite simular solicitudes a una API REST. Es importante mencionar que JSONPlaceholder simula las operaciones de escritura, pero no guarda permanentemente los cambios en el servidor. Por esta razón, los cambios realizados se reflejan durante la ejecución de la aplicación, pero pueden desaparecer al volver a cargar los datos.
+
+Estas operaciones permitieron practicar la comunicación entre la aplicación Flutter y un servicio web mediante solicitudes HTTP.
