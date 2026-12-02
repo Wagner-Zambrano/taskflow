@@ -18,7 +18,7 @@ class TaskListScreen extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Actualizar tareas',
-            onPressed: viewModel.isLoading
+            onPressed: viewModel.isLoading || viewModel.isSaving
                 ? null
                 : () => context.read<TasksViewModel>().loadTasks(),
             icon: const Icon(Icons.refresh),
@@ -30,33 +30,37 @@ class TaskListScreen extends StatelessWidget {
 
       // BOTÓN PARA CREAR UNA NUEVA TAREA
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          final draft = await context.push<TaskDraft>('/new');
+        onPressed: viewModel.isSaving
+            ? null
+            : () async {
+                final draft = await context.push<TaskDraft>('/new');
 
-          if (!context.mounted || draft == null) return;
+                if (!context.mounted || draft == null) return;
 
-          try {
-            await context.read<TasksViewModel>().createTask(
-              draft.title,
-              draft.description,
-              draft.priority,
-            );
+                try {
+                  await context.read<TasksViewModel>().createTask(
+                    draft.title,
+                    draft.description,
+                    draft.priority,
+                  );
 
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Tarea creada correctamente')),
-              );
-            }
-          } catch (error) {
-            debugPrint('ERROR AL CREAR TAREA: $error');
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Tarea creada correctamente'),
+                      ),
+                    );
+                  }
+                } catch (error) {
+                  debugPrint('ERROR AL CREAR TAREA: $error');
 
-            if (context.mounted) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text('Error al crear: $error')));
-            }
-          }
-        },
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Error al crear: $error')),
+                    );
+                  }
+                }
+              },
         icon: const Icon(Icons.add),
         label: const Text('Nueva tarea'),
       ),
@@ -80,7 +84,9 @@ class TaskListScreen extends StatelessWidget {
             Text(viewModel.errorMessage!),
             const SizedBox(height: 12),
             ElevatedButton(
-              onPressed: () => context.read<TasksViewModel>().loadTasks(),
+              onPressed: viewModel.isSaving || viewModel.isLoading
+                  ? null
+                  : () => context.read<TasksViewModel>().loadTasks(),
               child: const Text('Reintentar'),
             ),
           ],
@@ -99,7 +105,9 @@ class TaskListScreen extends StatelessWidget {
             const Text('Todavía no hay tareas para mostrar.'),
             const SizedBox(height: 12),
             ElevatedButton(
-              onPressed: () => context.read<TasksViewModel>().loadTasks(),
+              onPressed: viewModel.isSaving || viewModel.isLoading
+                  ? null
+                  : () => context.read<TasksViewModel>().loadTasks(),
               child: const Text('Actualizar'),
             ),
           ],

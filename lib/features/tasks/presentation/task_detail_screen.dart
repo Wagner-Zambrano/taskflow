@@ -10,23 +10,24 @@ class TaskDetailScreen extends StatelessWidget {
   final int? taskId;
 
   // PUNTO 8: EDITAR EL TÍTULO
-  Future<void> _editTask(
-    BuildContext context,
-    dynamic task,
-  ) async {
-    final controller = TextEditingController(
-      text: task.title,
-    );
+
+  Future<void> _editTask(BuildContext context, dynamic task) async {
+    String editedTitle = task.title;
 
     final newTitle = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Editar título'),
-        content: TextField(
-          controller: controller,
+        content: TextFormField(
+          initialValue: task.title,
+          autofocus: true,
           decoration: const InputDecoration(
-            labelText: 'Título',
+            labelText: 'Nuevo título',
+            border: OutlineInputBorder(),
           ),
+          onChanged: (value) {
+            editedTitle = value;
+          },
         ),
         actions: [
           TextButton(
@@ -37,10 +38,7 @@ class TaskDetailScreen extends StatelessWidget {
           ),
           FilledButton(
             onPressed: () {
-              Navigator.pop(
-                dialogContext,
-                controller.text.trim(),
-              );
+              Navigator.pop(dialogContext, editedTitle.trim());
             },
             child: const Text('Guardar'),
           ),
@@ -48,49 +46,38 @@ class TaskDetailScreen extends StatelessWidget {
       ),
     );
 
-    controller.dispose();
-
-    if (!context.mounted ||
-        newTitle == null ||
-        newTitle.length < 3) {
+    if (!context.mounted || newTitle == null || newTitle.length < 3) {
       return;
     }
 
     try {
       await context.read<TasksViewModel>().updateTask(
-            task.copyWith(title: newTitle),
-          );
+        task.copyWith(title: newTitle),
+      );
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Tarea actualizada correctamente'),
-          ),
+          const SnackBar(content: Text('Tarea actualizada correctamente')),
         );
       }
     } catch (error) {
+      debugPrint('ERROR AL ACTUALIZAR: $error');
+
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No se pudo actualizar la tarea'),
-          ),
+          SnackBar(content: Text('No se pudo actualizar: $error')),
         );
       }
     }
   }
 
   // PUNTO 9: ELIMINAR LA TAREA
-  Future<void> _deleteTask(
-    BuildContext context,
-    dynamic task,
-  ) async {
+  Future<void> _deleteTask(BuildContext context, dynamic task) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Eliminar tarea'),
-        content: Text(
-          '¿Estás seguro de eliminar "${task.title}"?',
-        ),
+        content: Text('¿Estás seguro de eliminar "${task.title}"?'),
         actions: [
           TextButton(
             onPressed: () {
@@ -117,9 +104,7 @@ class TaskDetailScreen extends StatelessWidget {
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Tarea eliminada correctamente'),
-          ),
+          const SnackBar(content: Text('Tarea eliminada correctamente')),
         );
 
         context.pop();
@@ -127,9 +112,7 @@ class TaskDetailScreen extends StatelessWidget {
     } catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No se pudo eliminar la tarea'),
-          ),
+          const SnackBar(content: Text('No se pudo eliminar la tarea')),
         );
       }
     }
@@ -140,13 +123,9 @@ class TaskDetailScreen extends StatelessWidget {
     final task = context.watch<TasksViewModel>().findTask(taskId);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Detalle de tarea'),
-      ),
+      appBar: AppBar(title: const Text('Detalle de tarea')),
       body: task == null
-          ? const Center(
-              child: Text('No se encontró esta tarea.'),
-            )
+          ? const Center(child: Text('No se encontró esta tarea.'))
           : ListView(
               padding: const EdgeInsets.all(24),
               children: [
@@ -166,9 +145,7 @@ class TaskDetailScreen extends StatelessWidget {
                 Text('Usuario: ${task.userId}'),
 
                 Text(
-                  task.isCompleted
-                      ? 'Estado: completada'
-                      : 'Estado: pendiente',
+                  task.isCompleted ? 'Estado: completada' : 'Estado: pendiente',
                 ),
 
                 const SizedBox(height: 24),
@@ -176,9 +153,7 @@ class TaskDetailScreen extends StatelessWidget {
                 // MARCAR COMO COMPLETADA O PENDIENTE
                 ElevatedButton.icon(
                   onPressed: () {
-                    context
-                        .read<TasksViewModel>()
-                        .toggleCompleted(task.id);
+                    context.read<TasksViewModel>().toggleCompleted(task.id);
                   },
                   icon: const Icon(Icons.check),
                   label: Text(
@@ -200,19 +175,19 @@ class TaskDetailScreen extends StatelessWidget {
                 const SizedBox(height: 12),
 
                 // PUNTO 9: BOTÓN ELIMINAR
-               SizedBox(
-  width: double.infinity,
-  child: ElevatedButton.icon(
-    onPressed: () => _deleteTask(context, task),
-    icon: const Icon(Icons.delete),
-    label: const Text('Eliminar tarea'),
-    style: ElevatedButton.styleFrom(
-      backgroundColor: Colors.red,
-      foregroundColor: Colors.white,
-      padding: const EdgeInsets.all(16),
-    ),
-  ),
-),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () => _deleteTask(context, task),
+                    icon: const Icon(Icons.delete),
+                    label: const Text('Eliminar tarea'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.all(16),
+                    ),
+                  ),
+                ),
               ],
             ),
     );
