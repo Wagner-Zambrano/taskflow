@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'task_search_controls.dart';
 import 'task_form_screen.dart';
 import 'tasks_view_model.dart';
 
@@ -33,7 +34,7 @@ class TaskListScreen extends StatelessWidget {
 
       body: _buildBody(context, viewModel),
 
-      // BOTÓN PARA CREAR UNA NUEVA TAREA
+      // Botón para crear una nueva tarea.
       floatingActionButton: FloatingActionButton.extended(
         onPressed: viewModel.isSaving
             ? null
@@ -73,12 +74,12 @@ class TaskListScreen extends StatelessWidget {
   }
 
   Widget _buildBody(BuildContext context, TasksViewModel viewModel) {
-    // ESTADO 1: CARGANDO
+    // ESTADO 1: CARGANDO.
     if (viewModel.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    // ESTADO 2: ERROR
+    // ESTADO 2: ERROR.
     if (viewModel.errorMessage != null) {
       return Center(
         child: Column(
@@ -99,7 +100,7 @@ class TaskListScreen extends StatelessWidget {
       );
     }
 
-    // ESTADO 3: LISTA VACÍA
+    // ESTADO 3: LISTA ORIGINAL VACÍA.
     if (viewModel.isEmpty) {
       return Center(
         child: Column(
@@ -120,33 +121,44 @@ class TaskListScreen extends StatelessWidget {
       );
     }
 
-    // ESTADO 4: TAREAS DISPONIBLES
-    return RefreshIndicator(
-      onRefresh: () => context.read<TasksViewModel>().loadTasks(),
-      child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
-        itemCount: viewModel.tasks.length,
-        itemBuilder: (context, index) {
-          final task = viewModel.tasks[index];
+    // ESTADO 4: BÚSQUEDA Y TAREAS DISPONIBLES.
+    return Column(
+      children: [
+        const TaskSearchControls(),
 
-          return Card(
-            child: ListTile(
-              leading: Icon(
-                task.isCompleted
-                    ? Icons.check_circle
-                    : Icons.radio_button_unchecked,
+        if (viewModel.visibleTasks.isEmpty)
+          const Expanded(
+            child: Center(child: Text('No hay resultados para estos filtros.')),
+          )
+        else
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () => context.read<TasksViewModel>().loadTasks(),
+              child: ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                itemCount: viewModel.visibleTasks.length,
+                itemBuilder: (context, index) {
+                  final task = viewModel.visibleTasks[index];
+
+                  return Card(
+                    child: ListTile(
+                      leading: Icon(
+                        task.isCompleted
+                            ? Icons.check_circle
+                            : Icons.radio_button_unchecked,
+                      ),
+                      title: Text(task.title),
+                      subtitle: Text('Prioridad: ${task.priority}'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push('/task/${task.id}'),
+                    ),
+                  );
+                },
               ),
-              title: Text(task.title),
-              subtitle: Text('Prioridad: ${task.priority}'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                context.push('/task/${task.id}');
-              },
             ),
-          );
-        },
-      ),
+          ),
+      ],
     );
   }
 }

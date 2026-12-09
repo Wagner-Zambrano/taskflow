@@ -15,11 +15,47 @@ class TasksViewModel extends ChangeNotifier {
   bool isSaving = false;
   String? errorMessage;
 
+  // Estado de búsqueda y filtros.
+  String query = '';
+  bool onlyPending = false;
+
   // Lista de tareas disponibles.
   List<Task> get tasks => List.unmodifiable(_tasks);
 
+  // Lista derivada para búsqueda y filtros.
+  List<Task> get visibleTasks {
+    return _tasks.where((task) {
+      final matchesText = task.title.toLowerCase().contains(
+        query.trim().toLowerCase(),
+      );
+
+      final matchesState = !onlyPending || !task.isCompleted;
+
+      return matchesText && matchesState;
+    }).toList();
+  }
+
   // Comprueba si la lista está vacía.
   bool get isEmpty => !isLoading && errorMessage == null && _tasks.isEmpty;
+
+  // Actualizar texto de búsqueda.
+  void setQuery(String value) {
+    query = value;
+    notifyListeners();
+  }
+
+  // Activar o desactivar el filtro de pendientes.
+  void setOnlyPending(bool value) {
+    onlyPending = value;
+    notifyListeners();
+  }
+
+  // Limpiar todos los filtros.
+  void clearFilters() {
+    query = '';
+    onlyPending = false;
+    notifyListeners();
+  }
 
   // Cargar tareas.
   Future<void> loadTasks() async {
