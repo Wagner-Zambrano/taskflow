@@ -32,9 +32,7 @@ void main() {
       userId: 1,
     );
 
-    final model = TasksViewModel(
-      FakeTaskRepository([task]),
-    );
+    final model = TasksViewModel(FakeTaskRepository([task]));
 
     await model.loadTasks();
 

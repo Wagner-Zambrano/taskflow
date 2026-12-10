@@ -10,11 +10,7 @@ import 'fake_task_repository.dart';
 
 void main() {
   testWidgets('formulario pide un título', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: TaskFormScreen(),
-      ),
-    );
+    await tester.pumpWidget(const MaterialApp(home: TaskFormScreen()));
 
     await tester.tap(find.text('Guardar'));
     await tester.pump();
@@ -30,15 +26,10 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider<TasksViewModel>.value(
         value: model,
-        child: const MaterialApp(
-          home: TaskListScreen(),
-        ),
+        child: const MaterialApp(home: TaskListScreen()),
       ),
     );
 
-    expect(
-      find.text('Todavía no hay tareas para mostrar.'),
-      findsOneWidget,
-    );
+    expect(find.text('Todavía no hay tareas para mostrar.'), findsOneWidget);
   });
 }

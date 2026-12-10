@@ -3,7 +3,7 @@ import 'package:flutter_application_1/features/tasks/domain/task.dart';
 
 class FakeTaskRepository implements TaskRepository {
   FakeTaskRepository([List<Task>? initialItems])
-      : items = List.of(initialItems ?? []);
+    : items = List.of(initialItems ?? []);
 
   final List<Task> items;
 
@@ -30,9 +30,7 @@ class FakeTaskRepository implements TaskRepository {
     final task = Task(
       id: items.isEmpty
           ? 1
-          : items.map((item) => item.id).reduce(
-                (a, b) => a > b ? a : b,
-              ) + 1,
+          : items.map((item) => item.id).reduce((a, b) => a > b ? a : b) + 1,
       title: title,
       description: description,
       priority: priority,
