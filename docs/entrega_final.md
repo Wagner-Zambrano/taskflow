@@ -12,22 +12,22 @@
 ## 2. Resultado de la aplicación
 
 ### Lista de tareas
-
+![Listado de tareas](capturas/lista.jpeg)
 
 Muestra las tareas disponibles y permite buscar y filtrar actividades.
 
 ### Detalle de una tarea
-
+![Detalle de una tarea](capturas/detalle.jpeg)
 
 Permite consultar la información, editar y eliminar una tarea, y cambiar su estado.
 
 ### Formulario
-
+![Formulario de tarea](capturas/formulario.jpeg)
 
 Permite registrar nuevas tareas y validar los campos obligatorios.
 
 ### Manejo de errores
-
+![Manejo de errores](capturas/error.jpeg)
 
 Muestra cómo la aplicación informa sobre problemas de conexión y permite reintentar.
 
